@@ -78,7 +78,7 @@ jobs: # المهام المتوازية
     steps: # الخطوات
       - uses: actions/checkout@v4 # جلب الكود
       - uses: pnpm/action-setup@v4 # pnpm من packageManager
-      - uses: actions/setup-node@v4 # Node
+      - uses: actions/setup-node@v7 # Node
         with: # الإعدادات
           node-version: 20 # إصدار مستهدف
           cache: pnpm # كاش pnpm
