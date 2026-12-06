@@ -1,0 +1,62 @@
+version: 2 # إصدار مخطط Dependabot المعتمد
+updates: # تعريف مصادر الاعتماديات المطلوب متابعتها
+  - package-ecosystem: npm # قيمة ecosystem التي يستخدمها GitHub لدعم pnpm
+    directory: / # جذر مساحة العمل وملف pnpm-lock.yaml الموحد
+    schedule: # توقيت فحص الإصدارات الجديدة
+      interval: weekly # تنفيذ الفحص مرة كل أسبوع
+      day: wednesday # اختيار يوم الأربعاء لمراجعة التحديثات
+      time: "09:00" # بدء الفحص عند التاسعة صباحاً
+      timezone: Etc/UTC # تثبيت المنطقة الزمنية لتجنب التباس التوقيت
+    open-pull-requests-limit: 5 # حصر طلبات تحديث JavaScript المفتوحة
+    groups: # تجميع التحديثات المتوافقة في طلب مراجعة واحد
+      non-major: # مجموعة تحديثات لا تغير الإصدار الرئيسي
+        patterns: # مطابقة أسماء الحزم في مساحة العمل
+          - "*" # شمول جميع اعتماديات JavaScript المطابقة
+        update-types: # أنواع الإصدارات التي يسمح بتجميعها
+          - minor # جمع تحديثات الإصدارات الثانوية
+          - patch # جمع تحديثات إصلاح العلل
+  - package-ecosystem: pip # متابعة اعتماديات Backend المعرفة بـpyproject وقفل requirements
+    directory: /apps/backend # جذر تعريف وقفل Python
+    schedule: # توقيت فحص الاعتماديات الخلفية
+      interval: weekly # تنفيذ الفحص مرة كل أسبوع
+      day: wednesday # توحيد يوم المتابعة الأسبوعي
+      time: "09:00" # توحيد وقت المتابعة
+      timezone: Etc/UTC # استخدام التوقيت العالمي الموحد
+    open-pull-requests-limit: 5 # حصر طلبات تحديث Python المفتوحة
+    groups: # تقليل طلبات التحديث غير الكبرى
+      non-major: # مجموعة تحديثات الإصدارات الثانوية والتصحيحية
+        patterns: # مطابقة أسماء حزم Python
+          - "*" # شمول الاعتماديات المقفلة
+        update-types: # أنواع الإصدارات التي يسمح بتجميعها
+          - minor # جمع تحديثات الإصدارات الثانوية
+          - patch # جمع تحديثات إصلاح العلل
+  - package-ecosystem: github-actions # متابعة نسخ Actions المستخدمة في CI
+    directory: / # مسارات سير العمل القياسية داخل .github/workflows
+    schedule: # توقيت مراجعة إصدارات Actions
+      interval: weekly # فحص أسبوعي للتحديثات
+      day: wednesday # توحيد يوم الفحص
+      time: "09:00" # توحيد وقت الفحص
+      timezone: Etc/UTC # توحيد المنطقة الزمنية
+    open-pull-requests-limit: 5 # حصر طلبات تحديث Actions المفتوحة
+    groups: # تجميع تحديثات Actions غير الكبرى
+      non-major: # مجموعة التحديثات الثانوية والتصحيحية
+        patterns: # مطابقة أسماء Actions
+          - "*" # شمول كل Action مستخدم
+        update-types: # تحديد أنواع الإصدارات المجمعة
+          - minor # جمع تحديثات الإصدارات الثانوية
+          - patch # جمع تحديثات إصلاح العلل
+  - package-ecosystem: docker # متابعة صور الحاويات المشار إليها في ملفات Docker
+    directory: /infrastructure/docker # مجلد Dockerfiles وملف Compose
+    schedule: # توقيت فحص وسوم الصور
+      interval: weekly # تنفيذ الفحص مرة كل أسبوع
+      day: wednesday # توحيد يوم مراجعة الصور
+      time: "09:00" # توحيد وقت الفحص
+      timezone: Etc/UTC # استخدام التوقيت العالمي الموحد
+    open-pull-requests-limit: 5 # حصر طلبات تحديث الصور المفتوحة
+    groups: # تجميع تحديثات الصور غير الكبرى
+      non-major: # مجموعة تحديثات الصور الثانوية والتصحيحية
+        patterns: # مطابقة أسماء الصور
+          - "*" # شمول الصور المعرفة في ملفات Docker
+        update-types: # تحديد أنواع الإصدارات المجمعة
+          - minor # جمع تحديثات الإصدارات الثانوية
+          - patch # جمع تحديثات إصلاح العلل

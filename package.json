@@ -1,0 +1,34 @@
+{
+  "name": "govstack-nexus",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GOVSTACK NEXUS — Monorepo foundation (Phase 10)",
+  "packageManager": "pnpm@9.15.9",
+  "pnpm": {
+    "overrides": {
+      "postcss": "8.5.23"
+    }
+  },
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "validate:structure": "python scripts/validation/validate-structure.py",
+    "backend:dev": "cd apps/backend && python manage.py runserver 0.0.0.0:8000",
+    "backend:test": "cd apps/backend && python -m pytest tests/unit -q",
+    "docker:up": "docker compose -f infrastructure/docker/docker-compose.yml up -d",
+    "docker:down": "docker compose -f infrastructure/docker/docker-compose.yml down",
+    "lint": "turbo run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,cjs,json,yml,yaml,css}\" \"!**/pnpm-lock.yaml\" \"!**/.next/**\" \"!**/node_modules/**\" \"!**/dist/**\" \"!**/coverage/**\" \"!**/.turbo/**\" \"!**/staticfiles/**\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,cjs,json,yml,yaml,css}\" \"!**/pnpm-lock.yaml\" \"!**/.next/**\" \"!**/node_modules/**\" \"!**/dist/**\" \"!**/coverage/**\" \"!**/.turbo/**\" \"!**/staticfiles/**\""
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "turbo": "^2.3.3",
+    "vitest": "^4.1.12"
+  }
+}

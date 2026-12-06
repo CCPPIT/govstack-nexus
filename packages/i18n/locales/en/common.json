@@ -1,0 +1,51 @@
+{
+  "appName": "GOVSTACK NEXUS Platform",
+  "tagline": "A global platform to discover, design and integrate digital government solutions aligned with GovStack standards",
+  "hero": {
+    "title": "Discover the core of digital government building blocks",
+    "subtitle": "A foundational platform uniting government, provider, architect and governance portals in one place — under construction per the approved roadmap."
+  },
+  "portals": {
+    "title": "Platform Portals",
+    "enter": "Enter",
+    "public": {
+      "title": "Public Portal",
+      "description": "Discover available digital government services and solutions."
+    },
+    "government": {
+      "title": "Government Portal",
+      "description": "Manage government entities, design services and assemble blocks."
+    },
+    "provider": {
+      "title": "Provider Portal",
+      "description": "Publish software solutions and manage accreditation and compliance."
+    },
+    "architect": {
+      "title": "Architect Workspace",
+      "description": "Architecture design tools, compatibility analysis and matching."
+    },
+    "admin": {
+      "title": "Admin Portal",
+      "description": "Operational administration of the platform, users and policies."
+    },
+    "governance": {
+      "title": "Governance Portal",
+      "description": "Review, governance and compliance aligned with GovStack standards."
+    }
+  },
+  "status": { "underConstruction": "Under construction" },
+  "errors": {
+    "title": "An unexpected error occurred",
+    "description": "We are sorry — an error occurred while processing your request. You can retry or return to the homepage.",
+    "backHome": "Back to home"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for is unavailable or has been moved.",
+    "backHome": "Back to home"
+  },
+  "footer": {
+    "rights": "All rights reserved",
+    "phaseNote": "Foundational project following the approved roadmap"
+  }
+}

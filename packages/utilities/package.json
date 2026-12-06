@@ -1,0 +1,14 @@
+{
+  "name": "@nexus/utilities",
+  "version": "0.1.0",
+  "private": true,
+  "description": "دوال مساعدة عامة مشتركة (دمج الأصناف، تنسيق التواريخ، كشف RTL)",
+  "main": "./src/index.ts",
+  "dependencies": {
+    "@nexus/shared-types": "workspace:*"
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run"
+  }
+}

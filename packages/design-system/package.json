@@ -1,0 +1,11 @@
+{
+  "name": "@nexus/design-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "رموز التصميم (Design Tokens) الموحدة: الألوان والمسافات والأنصاف الأقطار",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run"
+  }
+}

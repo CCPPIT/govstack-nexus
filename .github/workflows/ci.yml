@@ -1,0 +1,92 @@
+# =====================================================================
+# خط التكامل المستمر (CI) — GOVSTACK NEXUS
+# تحديث MVB-PH10.2 (قرار D-06): إضافة develop كفرع هدف + بوابات التنسيق والفحص
+# =====================================================================
+name: CI # اسم سير العمل في GitHub
+
+on: # محفزات التشغيل
+  push: # عند الرفع المباشر
+    branches: [main, develop] # الفرعان المحميان الرسميان (وفق REP-004)
+  pull_request: # وعلى كل طلب دمج
+    branches: [main, develop] # الموجهة لأي من الفرعين الرئيسيين (قرار D-06 المنفذ)
+
+permissions: # أقل الصلاحيات اللازمة لخط التكامل
+  contents: read # السماح بقراءة المستودع فقط دون صلاحيات كتابة
+
+jobs: # المهام المتوازية
+  validate-structure: # المهمة 1: التحقق من هيكل المستودع
+    runs-on: ubuntu-latest # بيئة التشغيل
+    steps: # الخطوات
+      - uses: actions/checkout@v4 # جلب الكود
+      - uses: actions/setup-python@v5 # تجهيز بايثون
+        with: # الإعدادات
+          python-version: "3.12" # إصدار متوافق مع pyproject
+      - name: Repository structure validation # عنوان الخطوة
+        run: python scripts/validation/validate-structure.py # سكربت التحقق الرسمي
+      - name: Environment file ignore policy # عنوان فحص حماية ملفات البيئة
+        run: | # تنفيذ فحوص سياسة التجاهل على نسخة Git التي جلبها CI
+          if git check-ignore --no-index -q .env.development; then # التأكد من تجاهل ملف بيئة مسمى
+            echo "تم تجاهل ملف البيئة المحلي كما هو متوقع" # إظهار نجاح قاعدة التجاهل
+          else # التعامل مع فشل قاعدة التجاهل
+            echo "ملف البيئة المحلي غير مستثنى من Git" # إظهار سبب الإخفاق
+            exit 1 # إيقاف خط التكامل عند احتمال تسرب ملف بيئة
+          fi # إنهاء فحص ملف البيئة المحلي
+          if git check-ignore --no-index -q .env.example; then # التأكد من السماح بقالب البيئة الجذري
+            echo "قالب .env.example محجوب خطأً" # إظهار سبب الإخفاق
+            exit 1 # إيقاف خط التكامل إذا تعذر حفظ القالب
+          fi # إنهاء فحص القالب الجذري
+          if git check-ignore --no-index -q infrastructure/environments/development/.env.example; then # التأكد من السماح بقالب البيئة الفرعي
+            echo "قالب البيئة الفرعي محجوب خطأً" # إظهار سبب الإخفاق
+            exit 1 # إيقاف خط التكامل إذا تعذر حفظ القالب الفرعي
+          fi # إنهاء فحص القالب الفرعي
+          echo "سياسة تجاهل ملفات البيئة سليمة" # إعلان اجتياز فحوص السياسة
+      - name: Environment template consistency # التحقق من اتساق قالب التكوين وسلامة القيم التجريبية
+        run: python scripts/validation/validate-environment-config.py # مطابقة القالب مع سجل المرحلة 11.2
+      - name: Phase 10.1 planning docs validation # عنوان الخطوة
+        run: python scripts/validation/validate-phase-10.1.py # تدقيق وثائق التخطيط الرسمية
+      - name: Workspace dependency boundaries # عنوان الخطوة
+        run: python scripts/validation/validate-workspace-boundaries.py # فحص الحدود والدوران آلياً (MVB-PH10.3)
+      - name: Frontend FSD layer boundaries # عنوان الخطوة
+        run: python scripts/validation/validate-frontend-layers.py # فحص حدود طبقات FSD آلياً (MVB-PH10.4)
+      - name: Backend architecture layers # عنوان الخطوة
+        run: python scripts/validation/validate-backend-layers.py # نقاء Domain/Application ومنع عبور الوحدات (MVB-PH10.5)
+
+  backend: # المهمة 2: الـ Backend (Python مستقل عن pnpm)
+    runs-on: ubuntu-latest # بيئة التشغيل
+    defaults: # الافتراضات
+      run: # التنفيذ
+        working-directory: apps/backend # من مجلد الـ Backend
+    steps: # الخطوات
+      - uses: actions/checkout@v4 # جلب الكود
+      - uses: actions/setup-python@v5 # بايثون
+        with: # الإعدادات
+          python-version: "3.12" # متوافق
+          cache: pip # كاش الحزم
+      - run: python -m pip install -r requirements-dev.lock # تثبيت اعتماديات Backend من القفل المعتمد
+      - run: python -m pip install --no-build-isolation --no-deps -e . # تثبيت الحزمة دون إعادة حل اعتمادياتها
+      - run: pip-compile --dry-run --all-build-deps --allow-unsafe --strip-extras --output-file requirements.lock pyproject.toml # التحقق من حداثة قفل التشغيل
+      - run: pip-compile --dry-run --all-build-deps --extra dev --allow-unsafe --strip-extras --output-file requirements-dev.lock pyproject.toml # التحقق من حداثة قفل التطوير
+      - run: ruff check . # فحص الجودة
+      - run: ruff format --check . # فحص التنسيق الموحد (AC-08)
+      - run: python manage.py check --settings=config.settings.testing # سلامة Django
+      - run: python -m pytest tests/unit -q # اختبارات الوحدة
+      - name: التحقق من خط أساس تدقيق المرحلة السابقة # توثيق استمرارية بوابة التحقق
+        run: python ../../scripts/validation/validate-phase-11.1.23.py # فحص المتطلبات والأدلة والاختبارات السابقة
+
+  frontend: # المهمة 3: الواجهة الأمامية
+    runs-on: ubuntu-latest # بيئة التشغيل
+    steps: # الخطوات
+      - uses: actions/checkout@v4 # جلب الكود
+      - uses: pnpm/action-setup@v4 # pnpm من packageManager
+      - uses: actions/setup-node@v4 # Node
+        with: # الإعدادات
+          node-version: 20 # إصدار مستهدف
+          cache: pnpm # كاش pnpm
+      - run: pnpm install --frozen-lockfile # تثبيت من القفل (REP-006 قاعدة 6)
+      - name: فحص ثغرات اعتماديات JavaScript # منع دمج حزم ذات ثغرات معروفة متوسطة أو أعلى
+        run: pnpm audit --audit-level moderate # فحص ملف القفل مقابل advisories سجل npm
+      - run: pnpm format:check # فحص التنسيق الموحد (AC-08)
+      - run: pnpm lint # فحص ESLint عبر Turborepo
+      - run: pnpm test # اختبارات الحزم عبر Turborepo (vitest — AC-16)
+      - run: pnpm --filter @nexus/web typecheck # فحص الأنواع
+      - run: pnpm --filter @nexus/web build # بناء إنتاجي تحققياً

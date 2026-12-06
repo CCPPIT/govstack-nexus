@@ -1,0 +1,50 @@
+/* =====================================================================
+   الأنماط العامة لتطبيق الويب — GOVSTACK NEXUS (FE-007 §2)
+   Tailwind v4 CSS-first: الرموز هنا مشتقة حصراً من @nexus/design-system
+   (إعادة ضبط يدوية حُذفت — Preflight يوحد الأساس بدلها: قاعدة 1 من §9)
+   ===================================================================== */
+@import "tailwindcss"; /* إدخال Tailwind كاملاً (Preflight + Utilities) */
+
+@source "../../../../packages/ui/src"; /* مسح صريح لمصادر @nexus/ui في Monorepo — ضمان ترجمة أصناف المكتبة */
+
+@theme {
+  /* خرائط Theme Tokens — قيم مطابقة حرفياً لرموز @nexus/design-system */
+  --color-primary: #0b5fff; /* اللون الأساسي (أزرق مؤسسي) */
+  --color-primary-dark: #0949c7; /* درجة الأساسي الأغمق للتحويم */
+  --color-accent: #00b878; /* لون التمييز الأخضر */
+  --color-background: #f5f7fa; /* خلفية الصفحات */
+  --color-surface: #ffffff; /* سطح البطاقات */
+  --color-text: #0f172a; /* النص الأساسي */
+  --color-muted: #64748b; /* النص الثانوي (textMuted في الرموز) */
+  --color-border: #e2e8f0; /* الحدود */
+  --color-danger: #e11d48; /* الخطأ */
+  --font-sans: system-ui, "Segoe UI", Tahoma, Arial, sans-serif; /* سلسلة الخطوط بدعم عربي جيد */
+}
+
+:root {
+  /* متغيرات الثيم الفاتح الدلالي — مشتقة من lightTheme في design-system (FE-006 §2) */
+  --theme-background: var(--color-background); /* خلفية الصفحات */
+  --theme-surface: var(--color-surface); /* سطح البطاقات */
+  --theme-text: var(--color-text); /* النص الأساسي */
+  --theme-border: var(--color-border); /* الحدود */
+}
+
+[data-theme="dark"] {
+  /* الثيم الداكن (مسودة من darkTheme — التفعيل مع أول واجهة إعدادات، موثق FE-006 §2) */
+  --theme-background: #0b1220; /* خلفية كحلية داكنة */
+  --theme-surface: #111a2c; /* سطح داكن */
+  --theme-text: #e8edf5; /* نص فاتح */
+  --theme-border: #25324a; /* حدود داكنة */
+}
+
+html {
+  /* إعدادات المستند الجذر */
+  scroll-behavior: smooth; /* تمرير سلس بين المراسي */
+}
+
+body {
+  /* جسم المستند — الأساس الدلالي من الثيم النشط */
+  background: var(--theme-background); /* الخلفية الدلالية */
+  color: var(--theme-text); /* النص الدلالي */
+  font-family: var(--font-sans); /* سلسلة الخطوط الرسمية */
+}

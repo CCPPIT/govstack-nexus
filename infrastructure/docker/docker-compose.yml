@@ -1,0 +1,108 @@
+# =====================================================================
+# بيئة التطوير المحلية بحاويات Docker — GOVSTACK NEXUS
+# القرار REP-009: البنية التحتية للتطوير عبر Docker Compose
+# التشغيل من جذر المستودع: docker compose -f infrastructure/docker/docker-compose.yml up -d
+# =====================================================================
+name: govstack-nexus-dev # اسم مشروع Compose الموحد لجميع الحاويات
+
+services: # بداية تعريف خدمات البيئة
+  postgres: # خدمة قاعدة البيانات PostgreSQL
+    image: postgres:16-alpine # صورة رسمية خفيفة (Alpine) لإصدار 16
+    container_name: nexus-postgres # اسم ثابت للحاوية لسهولة الإسناد في السجلات
+    environment: # متغيرات تهيئة القاعدة من ملف البيئة الجذري
+      POSTGRES_DB: ${POSTGRES_DB:-govstack_nexus} # اسم القاعدة (افتراضي للتطوير)
+      POSTGRES_USER: ${POSTGRES_USER:-nexus_dev} # مستخدم القاعدة (افتراضي للتطوير)
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only} # كلمة مرور التطوير فقط
+    ports: # ربط المنافذ مع الجهاز المضيف
+      - "5432:5432" # منفذ PostgreSQL القياسي
+    volumes: # وحدات التخزين الدائمة
+      - nexus_pgdata:/var/lib/postgresql/data # حفظ بيانات القاعدة بين إعادة التشغيل
+      - ../database/init:/docker-entrypoint-initdb.d:ro # سكربتات التهيئة الأولى (قراءة فقط)
+    healthcheck: # فحص الجاهزية قبل اعتماد الخدمة الأخرى عليها
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nexus_dev} -d ${POSTGRES_DB:-govstack_nexus}"] # أمر التحقق من الاستعداد
+      interval: 5s # تكرار الفحص كل 5 ثوان
+      timeout: 3s # مهلة كل فحص
+      retries: 10 # عدد المحاولات قبل الإعلان عن الفشل
+    restart: unless-stopped # إعادة التشغيل التلقائي إلا عند الإيقاف اليدوي
+
+  redis: # خدمة Redis: التخزين المؤقت + وسيط طوابير Celery
+    image: redis:7-alpine # صورة Redis الرسمية الخفيفة
+    container_name: nexus-redis # اسم ثابت للحاوية
+    ports: # ربط المنافذ
+      - "6379:6379" # منفذ Redis القياسي
+    volumes: # التخزين الدائم
+      - nexus_redisdata:/data # حفظ بيانات Redis عند التفعيل
+    command: ["redis-server", "--appendonly", "no"] # تشغيل خادم Redis (بدون سجل إلحاقي في التطوير)
+    healthcheck: # فحص الجاهزية
+      test: ["CMD", "redis-cli", "ping"] # أمر ping الرسمي
+      interval: 5s # كل 5 ثوان
+      timeout: 3s # مهلة 3 ثوان
+      retries: 10 # 10 محاولات
+    restart: unless-stopped # إعادة تشغيل تلقائية
+
+  backend: # خدمة الـ Backend (Django)
+    build: # بناء الصورة من المستودع
+      context: ../.. # سياق البناء: جذر المستودع (يُطبق .dockerignore الجذري)
+      dockerfile: infrastructure/docker/backend.Dockerfile # مسار ملف Dockerfile الخاص بالـ Backend
+    container_name: nexus-backend # اسم ثابت للحاوية
+    env_file: # تحميل متغيرات البيئة من الجذر
+      - ../../.env # ملف البيئة المحلي (يُنشأ من .env.example)
+    environment: # تجاوزات خاصة بالحاويات
+      POSTGRES_HOST: postgres # داخل شبكة Compose: اسم خدمة القاعدة بدل localhost
+      CELERY_BROKER_URL: redis://redis:6379/1 # وسيط Celery عبر خدمة redis
+      REDIS_URL: redis://redis:6379/0 # Redis العام عبر خدمة redis
+    command: > # أمر التشغيل: الترحيلات ثم خادم التطوير
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py runserver 0.0.0.0:8000"
+    ports: # ربط المنافذ
+      - "8000:8000" # منفذ الـ API
+    volumes: # ربط الكود الحي للتحميل الفوري (Hot Reload)
+      - ../../apps/backend:/app # مجلد Backend الحي داخل الحاوية
+    depends_on: # ترتيب التشغيل مع شرط الجاهزية
+      postgres: # انتظار القاعدة
+        condition: service_healthy # حتى ينجح فحص الصحة
+      redis: # انتظار Redis
+        condition: service_healthy # حتى ينجح فحص الصحة
+    restart: unless-stopped # إعادة تشغيل تلقائية
+
+  celery-worker: # خدمة عامل المهام الخلفية (Celery Worker)
+    build: # نفس صورة الـ Backend
+      context: ../.. # سياق جذر المستودع
+      dockerfile: infrastructure/docker/backend.Dockerfile # نفس Dockerfile
+    container_name: nexus-celery # اسم ثابت
+    env_file: # متغيرات البيئة
+      - ../../.env # من الجذر
+    environment: # تجاوزات الحاويات
+      POSTGRES_HOST: postgres # اسم خدمة القاعدة
+      CELERY_BROKER_URL: redis://redis:6379/1 # وسيط الطوابير
+      REDIS_URL: redis://redis:6379/0 # تخزين النتائج
+    command: celery -A config worker -l info # تشغيل عامل Celery بسجلات مفصلة
+    volumes: # الكود الحي
+      - ../../apps/backend:/app # مجلد Backend
+    depends_on: # الترتيب
+      postgres: # القاعدة أولاً
+        condition: service_healthy # بشرط الجاهزية
+      redis: # ثم Redis
+        condition: service_healthy # بشرط الجاهزية
+    restart: unless-stopped # إعادة تشغيل تلقائية
+
+  web: # خدمة الواجهة الأمامية (Next.js)
+    build: # بناء صورة الويب
+      context: ../.. # جذر المستودع
+      dockerfile: infrastructure/docker/web.Dockerfile # Dockerfile الخاص بالويب
+    container_name: nexus-web # اسم ثابت
+    environment: # متغيرات البيئة للويب
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000/api/v1 # عنوان الـ API للمتصفح
+    command: sh -c "corepack pnpm --filter @nexus/web dev" # تشغيل وضع التطوير الحي
+    ports: # ربط المنافذ
+      - "3000:3000" # منفذ Next.js
+    volumes: # الكود الحي
+      - ../../apps/web:/repo/apps/web # مجلد التطبيق الحي
+      - ../../packages:/repo/packages # حزم العمل الحية
+    depends_on: # الترتيب
+      - backend # بعد الـ Backend
+    restart: unless-stopped # إعادة تشغيل تلقائية
+
+volumes: # تعريف وحدات التخزين المسماة
+  nexus_pgdata: # بيانات PostgreSQL الدائمة
+  nexus_redisdata: # بيانات Redis الدائمة

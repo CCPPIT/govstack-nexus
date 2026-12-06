@@ -1,0 +1,23 @@
+# =====================================================================
+# إعدادات خطافات ما قبل الالتزام (pre-commit) — ضمان جودة قبل كل git commit
+# التثبيت المحلي: pip install pre-commit && pre-commit install
+# =====================================================================
+repos: # بداية قائمة المستودعات التي توفر الخطافات
+  - repo: https://github.com/pre-commit/pre-commit-hooks # مستودع الخطافات العامة الرسمية
+    rev: v5.0.0 # الإصدار المثبت من الخطافات العامة
+    hooks: # قائمة الخطافات المستخدمة من هذا المستودع
+      - id: trailing-whitespace # حذف الفراغات الزائدة في نهاية الأسطر
+      - id: end-of-file-fixer # ضمان سطر فارغ نهائي في كل ملف
+      - id: check-yaml # التحقق من صحة صيغة ملفات YAML
+      - id: check-json # التحقق من صحة صيغة ملفات JSON
+      - id: check-added-large-files # منع رفع ملفات ضخمة عن طريق الخطأ
+  - repo: https://github.com/astral-sh/ruff-pre-commit # مستودع خطاف Ruff لجودة Python
+    rev: v0.8.4 # الإصدار المثبت من Ruff
+    hooks: # قائمة خطافات Ruff
+      - id: ruff # فحص تنسيق وجودة كود Python تلقائياً
+      - id: ruff-format # إصلاح التنسيق تلقائياً وفق PEP 8
+  - repo: https://github.com/pre-commit/mirrors-prettier # مستودع خطاف Prettier الرسمي
+    rev: v3.1.0 # الإصدار المثبت (prettier 3.x)
+    hooks: # قائمة الخطافات
+      - id: prettier # تنسيق موحد للـ JS/TS/JSON/YAML قبل الالتزام
+        exclude: "\\.md$|^docs/" # استثناء ملفات Markdown العربية (قرار D-09 الموثق)

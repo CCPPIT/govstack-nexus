@@ -1,0 +1,9 @@
+{
+  "name": "@nexus/api-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "عقود الـ API الموثقة (OpenAPI) — المصدر المرجعي للتوافق بين Frontend وBackend",
+  "files": [
+    "openapi"
+  ]
+}

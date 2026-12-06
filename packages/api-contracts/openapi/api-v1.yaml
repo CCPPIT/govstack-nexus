@@ -1,0 +1,39 @@
+# =====================================================================
+# عقد الـ API الموحد — GOVSTACK NEXUS (القرار REP-008: OpenAPI)
+# الإصدار الأول: نقطة فحص الصحة فقط؛ تتوسع العقود مع تنفيذ المجالات
+# =====================================================================
+openapi: 3.1.0 # إصدار مواصفة OpenAPI المستخدمة (3.1 هو الأحدث)
+info: # قسم البيانات الوصفية للعقد
+  title: GOVSTACK NEXUS API # عنوان الـ API الرسمي
+  version: 0.1.0 # إصدار العقد المتوافق مع إصدار المستودع الحالي
+  description: > # وصف العقد (نص متعدد الأسطر)
+    واجهات GOVSTACK NEXUS الرسمية. جميع الاستجابات تتبع المغلف القياسي:
+    { success, data, message, error } كما هو موثق في docs/api/api-standards.md.
+servers: # قائمة الخوادم البيئية للعقد
+  - url: http://localhost:8000/api/v1 # خادم التطوير المحلي
+paths: # بداية تعريف نقاط النهاية
+  /health: # نقطة فحص الصحة العامة
+    get: # الطريقة المستخدمة: GET
+      operationId: getHealth # معرف العملية الفريد للاستخدام في توليد العملاء
+      summary: فحص صحة الخدمة # ملخص قصير للعملية
+      responses: # قائمة الاستجابات المحتملة
+        "200": # استجابة النجاح
+          description: الخدمة تعمل # وصف الاستجابة
+          content: # محتوى الاستجابة
+            application/json: # نوع المحتوى JSON
+              schema: # مخطط الاستجابة
+                $ref: "#/components/schemas/ApiResponse_HealthStatus" # إشارة إلى المخطط المشترك
+components: # قسم المخططات المشتركة
+  schemas: # قائمة المخططات القابلة لإعادة الاستخدام
+    ApiResponse_HealthStatus: # مغلف الاستجابة لحالة الصحة
+      type: object # نوع المخطط: كائن
+      required: [success, data, message] # الحقول الإلزامية في المغلف
+      properties: # خصائص المغلف
+        success: { type: boolean } # مؤشر النجاح
+        data: # حمولة البيانات
+          type: object # كائن حالة الصحة
+          properties: # خصائص حالة الصحة
+            status: { type: string, enum: [ok, degraded, down] } # حالة الخدمة
+            service: { type: string } # اسم الخدمة
+            version: { type: string } # إصدار الخدمة
+        message: { type: [string, "null"] } # رسالة المستخدم أو null

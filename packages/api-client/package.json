@@ -1,0 +1,11 @@
+{
+  "name": "@nexus/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "عميل HTTP موحد للـ Backend: يفك مغلف الاستجابة القياسي ويحوّل الأخطاء لاستثناءات مصنّفة",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@nexus/shared-types": "workspace:*"
+  }
+}

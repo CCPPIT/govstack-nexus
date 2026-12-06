@@ -1,0 +1,57 @@
+# =====================================================================
+# ملف تعريف مشروع Python وإعدادات أدوات الجودة — GOVSTACK NEXUS Backend
+# القرار REP-007: إدارة اعتماديات Python عبر pyproject.toml
+# =====================================================================
+
+[build-system]                                                   # تعريف أداة بناء حزمة Backend القابلة للتثبيت
+requires = ["setuptools>=68"]                                    # تثبيت الحد الأدنى لميزة تثبيت الحزمة القابلة للتحرير
+build-backend = "setuptools.build_meta"                         # استخدام واجهة البناء القياسية من setuptools
+
+[project]                                                        # قسم بيانات المشروع الأساسية
+name = "govstack-nexus-backend"                                  # اسم حزمة الـ Backend الرسمي
+version = "0.1.0"                                                # إصدار الـ Backend المتوافق مع إصدار المستودع
+description = "Backend لمنصة GOVSTACK NEXUS — Modular Monolith + DDD"  # وصف المشروع
+requires-python = ">=3.12"                                       # الحد الأدنى لإصدار بايثون (بيئة التطوير المستهدفة 3.12+)
+dependencies = [                                                 # اعتماديات التشغيل الإنتاجية
+  "Django>=5.1,<5.3",                                            # إطار Django (فرع LTS الحالي 5.2)
+  "djangorestframework>=3.15,<3.17",                             # إطار بناء واجهات REST فوق Django
+  "celery[redis]>=5.4,<6",                                       # محرك المهام الخلفية مع دعم Redis
+  "redis>=5.0,<7",                                               # عميل Redis للتخزين المؤقت والطوابير
+  "python-dotenv>=1.0,<2",                                       # تحميل ملف .env إلى متغيرات البيئة
+  "psycopg[binary]>=3.2,<4",                                     # مشغل PostgreSQL الحديث (psycopg 3) مع الثنائيات الجاهزة
+]                                                                # نهاية اعتماديات التشغيل
+
+[project.optional-dependencies]                                  # الاعتماديات الاختيارية (بيئة التطوير)
+dev = [                                                          # أدوات التطوير والاختبار والجودة
+  "pytest>=8.3,<9",                                              # إطار الاختبارات الرئيسي
+  "pytest-django>=4.9,<5",                                       # تكامل pytest مع Django (الإعدادات وقاعدة بيانات الاختبار)
+  "ruff>=0.8,<1",                                                # أداة الفحص والتنسيق السريعة لكود Python
+  "pip-tools>=7.4,<8",                                           # توليد ملفات قفل اعتماديات Python من pyproject
+  "setuptools>=68",                                              # توفير أداة البناء داخل قفل بيئة التطوير
+]                                                                # نهاية أدوات التطوير
+
+[tool.pytest.ini_options]                                        # إعدادات pytest لهذا المشروع
+DJANGO_SETTINGS_MODULE = "config.settings.testing"               # وحدة الإعدادات المستخدمة أثناء الاختبارات (بيئة Testing)
+pythonpath = ["."]                                               # إضافة جذر المشروع إلى مسار البحث (لإيجاد حزمة config وmodules)
+testpaths = ["tests"]                                            # المجلدات التي يبحث فيها pytest عن الاختبارات
+
+[tool.ruff]                                                      # إعدادات أداة Ruff للجودة
+line-length = 160                                                # الحد الأقصى لطول السطر (واسع لاستيعاب التعليقات العربية الإلزامية لكل سطر)
+target-version = "py312"                                         # الإصدار المستهدف من بايثون للتحقق من الصيغ
+extend-exclude = ["migrations"]                                  # استبعاد ملفات الترحيل المولّدة تلقائياً من الفحص
+
+[tool.ruff.format]                                               # إعدادات التنسيق الموحد (ruff format — AC-08)
+quote-style = "double"                                           # توحيد الاقتباس المزدوج
+indent-style = "space"                                           # المسافات لا Tab
+docstring-code-format = true                                     # تنسيق الكود داخل أمثلة التوثيق
+
+[tool.ruff.lint]                                                 # قواعد الفحص المفعّلة
+select = ["E", "F", "I", "N", "W"]                               # فحوصات: الأخطاء، الاستيرادات، التسميات، التحذيرات
+
+[tool.ruff.lint.per-file-ignores]                                # تجاهلات مخصصة لكل نوع ملف
+"config/settings/*" = ["F403", "F405", "F821", "E402"]           # نمط Django القياسي: وراثة الإعدادات عبر import *
+
+[tool.setuptools.packages.find]                                  # ضبط اكتشاف حزم Python صراحةً لمنع التباس الجذر المسطح
+where = ["."]                                                    # البحث عن الحزم من مجلد Backend الحالي
+include = ["config*", "modules*", "shared*", "workers*"]         # تضمين حزم التطبيق الفعلية فقط
+exclude = ["tests*"]                                             # استبعاد حزم الاختبارات من التوزيعة
