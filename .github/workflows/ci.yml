@@ -77,7 +77,7 @@ jobs: # المهام المتوازية
     runs-on: ubuntu-latest # بيئة التشغيل
     steps: # الخطوات
       - uses: actions/checkout@v4 # جلب الكود
-      - uses: pnpm/action-setup@v4 # pnpm من packageManager
+      - uses: pnpm/action-setup@v6 # pnpm من packageManager
       - uses: actions/setup-node@v4 # Node
         with: # الإعدادات
           node-version: 20 # إصدار مستهدف
