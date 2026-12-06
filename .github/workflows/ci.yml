@@ -17,7 +17,7 @@ jobs: # المهام المتوازية
   validate-structure: # المهمة 1: التحقق من هيكل المستودع
     runs-on: ubuntu-latest # بيئة التشغيل
     steps: # الخطوات
-      - uses: actions/checkout@v4 # جلب الكود
+      - uses: actions/checkout@v7 # جلب الكود
       - uses: actions/setup-python@v5 # تجهيز بايثون
         with: # الإعدادات
           python-version: "3.12" # إصدار متوافق مع pyproject
@@ -57,7 +57,7 @@ jobs: # المهام المتوازية
       run: # التنفيذ
         working-directory: apps/backend # من مجلد الـ Backend
     steps: # الخطوات
-      - uses: actions/checkout@v4 # جلب الكود
+      - uses: actions/checkout@v7 # جلب الكود
       - uses: actions/setup-python@v5 # بايثون
         with: # الإعدادات
           python-version: "3.12" # متوافق
@@ -76,7 +76,7 @@ jobs: # المهام المتوازية
   frontend: # المهمة 3: الواجهة الأمامية
     runs-on: ubuntu-latest # بيئة التشغيل
     steps: # الخطوات
-      - uses: actions/checkout@v4 # جلب الكود
+      - uses: actions/checkout@v7 # جلب الكود
       - uses: pnpm/action-setup@v4 # pnpm من packageManager
       - uses: actions/setup-node@v4 # Node
         with: # الإعدادات
