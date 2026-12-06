@@ -14,7 +14,7 @@ description = "Backend لمنصة GOVSTACK NEXUS — Modular Monolith + DDD"  # 
 requires-python = ">=3.12"                                       # الحد الأدنى لإصدار بايثون (بيئة التطوير المستهدفة 3.12+)
 dependencies = [                                                 # اعتماديات التشغيل الإنتاجية
   "Django>=5.1,<5.3",                                            # إطار Django (فرع LTS الحالي 5.2)
-  "djangorestframework>=3.15,<3.17",                             # إطار بناء واجهات REST فوق Django
+  "djangorestframework>=3.15,<3.19",                             # إطار بناء واجهات REST فوق Django
   "celery[redis]>=5.4,<6",                                       # محرك المهام الخلفية مع دعم Redis
   "redis>=5.0,<7",                                               # عميل Redis للتخزين المؤقت والطوابير
   "python-dotenv>=1.0,<2",                                       # تحميل ملف .env إلى متغيرات البيئة
