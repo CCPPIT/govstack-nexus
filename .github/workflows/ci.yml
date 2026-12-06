@@ -18,7 +18,7 @@ jobs: # المهام المتوازية
     runs-on: ubuntu-latest # بيئة التشغيل
     steps: # الخطوات
       - uses: actions/checkout@v4 # جلب الكود
-      - uses: actions/setup-python@v5 # تجهيز بايثون
+      - uses: actions/setup-python@v7 # تجهيز بايثون
         with: # الإعدادات
           python-version: "3.12" # إصدار متوافق مع pyproject
       - name: Repository structure validation # عنوان الخطوة
@@ -58,7 +58,7 @@ jobs: # المهام المتوازية
         working-directory: apps/backend # من مجلد الـ Backend
     steps: # الخطوات
       - uses: actions/checkout@v4 # جلب الكود
-      - uses: actions/setup-python@v5 # بايثون
+      - uses: actions/setup-python@v7 # بايثون
         with: # الإعدادات
           python-version: "3.12" # متوافق
           cache: pip # كاش الحزم
