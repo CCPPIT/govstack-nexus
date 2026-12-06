@@ -2,7 +2,7 @@
 # صورة الواجهة الأمامية (Next.js) — GOVSTACK NEXUS
 # البناء من جذر المستودع: docker build -f infrastructure/docker/web.Dockerfile .
 # =====================================================================
-FROM node:20-alpine                                      # الصورة الأساسية: Node.js 20 خفيفة
+FROM node:25-alpine                                      # الصورة الأساسية: Node.js 20 خفيفة
 
 RUN corepack enable                                      # تفعيل corepack لاستخدام pnpm من packageManager
 
