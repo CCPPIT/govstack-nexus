@@ -16,7 +16,7 @@ dependencies = [                                                 # اعتماد�
   "Django>=5.1,<5.3",                                            # إطار Django (فرع LTS الحالي 5.2)
   "djangorestframework>=3.15,<3.17",                             # إطار بناء واجهات REST فوق Django
   "celery[redis]>=5.4,<6",                                       # محرك المهام الخلفية مع دعم Redis
-  "redis>=5.0,<7",                                               # عميل Redis للتخزين المؤقت والطوابير
+  "redis>=5.0,<9",                                               # عميل Redis للتخزين المؤقت والطوابير
   "python-dotenv>=1.0,<2",                                       # تحميل ملف .env إلى متغيرات البيئة
   "psycopg[binary]>=3.2,<4",                                     # مشغل PostgreSQL الحديث (psycopg 3) مع الثنائيات الجاهزة
 ]                                                                # نهاية اعتماديات التشغيل
