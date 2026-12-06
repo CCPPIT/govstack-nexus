@@ -2,7 +2,7 @@
 # صورة الـ Backend (Django) — GOVSTACK NEXUS
 # البناء من جذر المستودع: docker build -f infrastructure/docker/backend.Dockerfile .
 # =====================================================================
-FROM python:3.12-slim                                    # الصورة الأساسية: بايثون 3.12 خفيفة
+FROM python:3.15-slim                                    # الصورة الأساسية: بايثون 3.12 خفيفة
 
 ENV PYTHONDONTWRITEBYTECODE=1                            # منع كتابة ملفات البايت كود داخل الحاوية
 ENV PYTHONUNBUFFERED=1                                   # إخراج السجلات فوراً بدون تخزين مؤقت
